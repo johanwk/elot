@@ -237,9 +237,14 @@ letting the raw value through."
       (concat "  " str))
      ;; not a puri -- normal string, wrap in quotes
      ((equal str (elot-unprefix-uri str org-link-abbrev-alist-local))
-      (if (string-match "\"\\(.*\n\\)*.*\"@[a-z]+" str)
-          (concat " " str)
-        (concat "  \"" (replace-regexp-in-string "\"" "\\\\\"" str) "\"")))
+      (if (string-match
+           "\\`\"\\(?:[^\"\\\\]\\|\\\\.\\)*\"@[a-zA-Z]+\\(?:-[a-zA-Z0-9]+\\)*\\'" str)
+          (concat " " str)                     ; a complete "..."@lang literal
+        (concat "  \""
+                (replace-regexp-in-string
+                 "\"" "\\\\\""
+                 (replace-regexp-in-string "\\\\" "\\\\\\\\" str))
+                "\"")))
      ;; else, a puri -- wrap in angles
      (t (concat "  " (elot-unprefix-uri str org-link-abbrev-alist-local :noerror)))))
 
